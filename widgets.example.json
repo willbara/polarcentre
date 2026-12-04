@@ -1,0 +1,34 @@
+{
+  "editPassword": "",
+  "uptime": {
+    "type": "glances",
+    "url": "http://glances.example:61208",
+    "version": 4
+  },
+  "widgets": {
+    "cpu": {
+      "type": "glances",
+      "url": "http://glances.example:61208",
+      "version": 4,
+      "metric": "cpu"
+    },
+    "mem": {
+      "type": "glances",
+      "url": "http://glances.example:61208",
+      "version": 4,
+      "metric": "memory"
+    },
+    "disk": {
+      "type": "glances",
+      "url": "http://glances.example:61208",
+      "version": 4,
+      "metric": "fs:/"
+    },
+    "procs": {
+      "type": "glances",
+      "url": "http://glances.example:61208",
+      "version": 4,
+      "metric": "process"
+    }
+  }
+}

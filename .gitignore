@@ -1,0 +1,18 @@
+# Private configuration, local logos, and saved dashboard state
+/widgets.json
+/widgets.json.tmp
+/data/
+/*-layout.json
+/.env
+/.env.*
+/deploy/dashboard.env
+/icons/*
+!/icons/snowflake.svg
+
+# Local tooling and credentials
+/.agents/
+/.aws/
+/.codex/
+/.venv/
+__pycache__/
+*.py[cod]

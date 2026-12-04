@@ -1,0 +1,39 @@
+# systemd unit for the homelab dashboard. See INSTALL.md.
+[Unit]
+Description=Homelab dashboard
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=dashboard
+Group=dashboard
+WorkingDirectory=/opt/polarcentre-dashboard
+EnvironmentFile=-/etc/polarcentre-dashboard.env
+ExecStart=/usr/bin/python3 -u /opt/polarcentre-dashboard/server.py
+Restart=on-failure
+RestartSec=5
+
+# State (layout, layout history, history.db, widgets.json) lives in /var/lib/polarcentre-dashboard,
+# created and owned by systemd. The app directory stays read-only.
+StateDirectory=polarcentre-dashboard
+StateDirectoryMode=0700
+Environment=DATA_DIR=/var/lib/polarcentre-dashboard
+Environment=WIDGETS_FILE=/var/lib/polarcentre-dashboard/widgets.json
+
+# Hardening
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

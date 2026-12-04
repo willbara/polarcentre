@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="app-icon-180.png">
+  <title>Homelab</title>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Opened as a file: modules can't load from file://, so jump to the running dashboard server.
+    if (location.protocol === "file:") fetch("http://localhost:3000/api/health", { mode: "no-cors" }).then(() => location.replace("http://localhost:3000/"), () => {});
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><canvas class="pattern" id="pattern"></canvas><div class="smoke"></div><div class="vignette"></div><canvas class="grain" id="grain"></canvas></div>
+
+  <main class="page">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" id="logo"></div>
+        <div class="brand-text">
+          <h1 id="title"></h1>
+          <button class="motd" id="motd" title="Another one"></button>
+        </div>
+      </div>
+      <nav class="pages" id="pages" aria-label="Page">
+        <button type="button" data-page="home" aria-current="page"></button>
+        <button type="button" data-page="nerd"></button>
+      </nav>
+      <div class="top-right">
+        <div class="clock" id="clock" hidden><span class="clock-t"></span><span class="clock-d"></span></div>
+        <div class="uptime" title="Host uptime">
+          <span class="dot ok" id="uptimeDot"></span>
+          <span class="uptime-label">Uptime</span>
+          <span class="uptime-val" id="uptime">—</span>
+        </div>
+        <div class="menu-wrap">
+          <button class="icon-btn" id="menuBtn" aria-label="Dashboard menu" aria-haspopup="menu" aria-expanded="false"></button>
+          <div class="menu" id="menu" role="menu" hidden></div>
+        </div>
+      </div>
+    </header>
+    <div class="strip" id="strip" hidden></div>
+
+    <div id="home">
+      <div class="sections" id="sections"></div>
+      <section class="bookmarks" id="bookmarks"></section>
+    </div>
+    <div id="nerd" hidden></div>
+  </main>
+
+  <div class="editbar" id="editbar" hidden></div>
+  <dialog class="modal" id="modal"></dialog>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
