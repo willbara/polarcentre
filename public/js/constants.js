@@ -4,12 +4,13 @@ export const STORE_KEY = "polarcentre.dashboard.v1";   // local copy of the layo
 export const BEATS = 30;                                 // ping timeline length
 
 /* Colour names used by categories/cards/charts → hex. Mutated in place by applyAccent(), so every importer sees the active theme. */
-const DEFAULT_COLORS = { mint: "#5ee6a0", cyan: "#5cc8ff", violet: "#a78bfa", amber: "#f5b84b", rose: "#fb7185", blue: "#7aa2ff", lime: "#c4ec6a", white: "#e4e4ec" };
+const DEFAULT_COLORS = { mint: "#4aaa7d", cyan: "#39a2cf", violet: "#9a75d6", amber: "#dc962e", rose: "#d96880", blue: "#668bd5", lime: "#8caf52", white: "#a5a2a5" };
+const DARK_COLORS = { mint: "#5ee6a0", cyan: "#5cc8ff", violet: "#a78bfa", amber: "#f5b84b", rose: "#fb7185", blue: "#7aa2ff", lime: "#c4ec6a", white: "#e4e4ec" };
 export const COLORS = { ...DEFAULT_COLORS };
 
-/* Accent themes: `brand` drives the chrome (status dots, logo glow, buttons); `colors` re-colours every named colour. */
+/* Accent themes: `brand` drives the chrome; `colors` re-colours every named colour. Health indicators stay semantic. */
 export const THEMES = {
-  default: { label: "Default", brand: "#3ddc84", colors: DEFAULT_COLORS },
+  default: { label: "Default", brand: "#e99536", colors: DEFAULT_COLORS, dark: { brand: "#3ddc84", colors: DARK_COLORS } },
   coffee: { label: "Coffee", brand: "#e0b04f",
     colors: { mint: "#e0b04f", cyan: "#d2b48c", violet: "#b98a62", amber: "#ecd5a0", rose: "#c8956a", blue: "#c3c3cb", lime: "#e8c97e", white: "#f4efe6" } },
   arctic: { label: "Arctic", brand: "#6cc1ff",
@@ -39,16 +40,21 @@ function customTheme(hex) {
 }
 
 /* settings.accent is "default" | "coffee" | "arctic" | "custom" (settings.accentColor is the custom hex). */
-export function accentTheme(s) {
+export function accentTheme(s, dark = false) {
   if (s.accent === "custom" && /^#[0-9a-f]{6}$/i.test(s.accentColor || "")) return customTheme(s.accentColor);
-  return THEMES[s.accent] || THEMES.default;
+  const t = THEMES[s.accent] || THEMES.default;
+  return dark && t.dark ? t.dark : t;
 }
-export function applyAccent(s) {
-  const t = accentTheme(s);
+export function applyAccent(s, dark = false, classic = false) {
+  const t = accentTheme(s, dark);
   Object.assign(COLORS, t.colors);
-  const n = parseInt(t.brand.slice(1), 16), root = document.documentElement.style;
-  root.setProperty("--ok", t.brand);
-  root.setProperty("--brand-rgb", `${n >> 16},${(n >> 8) & 255},${n & 255}`);
+  const root = document.documentElement.style;
+  root.setProperty("--brand", t.brand);
+  if (classic) {   // classic.css is driven by --ok and --brand-rgb
+    const n = parseInt(t.brand.slice(1), 16);
+    root.setProperty("--ok", t.brand);
+    root.setProperty("--brand-rgb", `${n >> 16},${(n >> 8) & 255},${n & 255}`);
+  } else { root.removeProperty("--ok"); root.removeProperty("--brand-rgb"); }
   root.setProperty("--accent", t.colors.mint);
   return t;
 }

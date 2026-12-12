@@ -16,12 +16,29 @@ export const canDisplay = item => item.widget?.type === "glances" && !/^top:/.te
 const tileIcon = m => !m || m === "cpu" || m === "top:cpu" ? "cpu" : m === "memory" || m === "top:mem" ? "memory"
   : m.startsWith("fs:") ? "disk" : m.startsWith("sensor:") ? "thermo" : "activity";
 
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+let isDark = false;
+export const isClassic = s => s.style === "classic";
+function applyMode(s) {
+  const classic = isClassic(s);
+  const dark = classic || s.theme === "dark" || (s.theme !== "light" && systemDark.matches);   // classic is always dark
+  isDark = dark;
+  const root = document.documentElement;
+  root.dataset.style = classic ? "classic" : "gummy";
+  root.dataset.theme = dark ? "dark" : "light";
+  $("#css-gummy").disabled = classic;
+  $("#css-classic").disabled = !classic;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#000000" : "#eee7dc");
+}
+systemDark.addEventListener?.("change", () => cfg.settings && render());
+
 let lastAccent = "";
 function applyTheme() {
   const s = cfg.settings, root = document.documentElement.style;
   root.setProperty("--grain", clamp(+s.grain || 0, 0, 0.4));
-  const accent = `${s.accent}|${s.accentColor}`;
-  applyAccent(s);
+  applyMode(s);
+  const accent = `${s.accent}|${s.accentColor}|${isDark}`;
+  applyAccent(s, isDark, isClassic(s));
   if (accent !== lastAccent) { if (lastAccent) Nerd.retheme(); lastAccent = accent; }
   root.setProperty("--glow", clamp(Number.isFinite(+s.glow) ? +s.glow : 1, 0, 2));
   $("#sections").classList.toggle("fit", s.cardHeights === "fit");

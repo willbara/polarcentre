@@ -121,7 +121,8 @@ dashboard/
 ├── widgets.example.json      Template for your private widgets.json
 ├── public/                   Front end, served as-is (no build step)
 │   ├── index.html
-│   ├── styles.css
+│   ├── styles.css            Current (gummy) style
+│   ├── classic.css           Original dark style, selectable in Settings
 │   ├── manifest.webmanifest
 │   └── js/                   ES modules: rendering, live data, editing, Nerd page
 ├── icons/                    Header-logo images

@@ -80,10 +80,14 @@ async function openVersions() {
 
 /* ── ⋯ menu ── */
 function openMenu() {
-  const items = readOnly ? [["export", "download", "Export layout"]] : [
+  const themeItem = cfg.settings.style === "classic" ? null
+    : ["theme", "moon", `Theme: ${cfg.settings.theme === "dark" ? "Dark" : cfg.settings.theme === "light" ? "Light" : "Auto"}`];
+  const styleItem = ["style", "sliders", `Style: ${cfg.settings.style === "classic" ? "Classic" : "Gummy"}`];
+  const items = readOnly ? [styleItem, ...(themeItem ? [themeItem] : []), ["export", "download", "Export layout"]] : [
     ...(editing ? [["save-edits", "check", "Save layout"], ["discard-edits", "x", "Discard changes"]] : [["toggle-edit", "layout", "Edit layout"]]),
     ["add-cat", "plus", "Add category"],
     ["settings", "sliders", "Settings"],
+    ...(themeItem ? [themeItem] : []),
     null,
     ["export", "download", "Export layout"],
     ["import", "upload", "Import layout"],
@@ -127,6 +131,15 @@ async function act(name, btn) {
       item.heartbeat = !item.heartbeat || undefined;
       await commit(); render(); return refreshItem(id);
     }
+    case "theme": {
+      const order = ["auto", "light", "dark"];
+      cfg.settings.theme = order[(order.indexOf(cfg.settings.theme || "auto") + 1) % 3];
+      if (readOnly) return render();     // demo: session-only
+      await commit(); return render();
+    }
+    case "style":    // demo only (Settings is where this lives otherwise)
+      cfg.settings.style = cfg.settings.style === "classic" ? "gummy" : "classic";
+      return render();
     case "settings": return openSettings();
     case "export": return exportLayout();
     case "import": return importLayout();

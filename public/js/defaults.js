@@ -40,9 +40,11 @@ export default {
     refreshSec: 5,
     grain: 0.08,              // film grain strength
     animateGrain: true,       // grain flickers like film (drawn at exact device pixels, no shimmer)
-    pattern: true,            // dark satin pattern behind everything
+    pattern: true,            // satin pattern behind everything
     patternSpeed: 1,          // 0 = still … 4 = fast
     cardHeights: "equal",     // "equal" = cards in a row match heights · "fit" = cards size to content
+    style: "gummy",           // "gummy" (new design) | "classic" (the original OLED-black look)
+    theme: "auto",            // "auto" (follow the system) | "light" | "dark"
     glow: 1,
     accent: "default",         // "default" | "coffee" | "arctic" | "custom"
     accentColor: "#5ee6a0",   // used when accent is "custom"

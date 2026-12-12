@@ -225,7 +225,7 @@ export async function openSettings() {
   const logos = await loadLogos();                     // pick up newly added files
   const fileName = u => decodeURIComponent(u.split("/").pop());
   const kind = logoKind();
-  const prev = { accent: s.accent, accentColor: s.accentColor };
+  const prev = { accent: s.accent, accentColor: s.accentColor, theme: s.theme, style: s.style };
   let saved = false;
   const form = openForm({
     title: "Settings",
@@ -246,6 +246,8 @@ export async function openSettings() {
         { name: "statusCheck", label: "Status dots", type: "select", value: s.statusCheck, options: [["ping", "Ping each service"], ["off", "Widgets only"]] },
         { name: "refreshSec", label: "Refresh every (seconds)", type: "number", min: 2, max: 600, value: s.refreshSec },
       ] },
+      { name: "style", label: "Style", type: "select", value: s.style === "classic" ? "classic" : "gummy", options: [["gummy", "Gummy (new)"], ["classic", "Classic (original dark look)"]] },
+      { name: "theme", label: "Appearance", type: "select", value: s.theme || "auto", options: [["auto", "Match system"], ["light", "Light"], ["dark", "Dark"]] },
       { name: "accent", label: "Accent colours", type: "accent", value: { accent: s.accent, color: s.accentColor },
         hint: "Recolours the glow, status dots and coloured text. Custom builds a palette from one colour you pick." },
       { name: "glow", label: "Glow", type: "range", min: 0, max: 2, step: 0.1, value: s.glow },
@@ -269,7 +271,7 @@ export async function openSettings() {
       cfg.bookmarks = textToBookmarks(v.bookmarks);
       Object.assign(s, {
         logoMode: v.logoMode, statusCheck: v.statusCheck, refreshSec: clamp(v.refreshSec || 5, 2, 600),
-        accent: v.accent, accentColor: form.elements.accentColor.value,
+        style: v.style, theme: v.theme, accent: v.accent, accentColor: form.elements.accentColor.value,
         glow: v.glow, grain: v.grain, animateGrain: v.animateGrain, pattern: v.pattern, patternSpeed: v.patternSpeed,
         cardHeights: v.cardHeights, showStrip: v.showStrip, showBookmarks: v.showBookmarks, clock: v.clock,
       });
@@ -280,6 +282,11 @@ export async function openSettings() {
   /* live preview while choosing; Cancel/close puts the saved accent back */
   const pk = $(".accents", form), color = form.elements.accentColor;
   const preview = () => { s.accent = form.elements.accent.value; s.accentColor = color.value; render(); };
+  const themeField = form.elements.theme.closest(".field");
+  const syncStyle = () => { themeField.hidden = form.elements.style.value === "classic"; };   // Classic is always dark
+  syncStyle();
+  form.elements.theme.addEventListener("change", e => { s.theme = e.target.value; render(); });
+  form.elements.style.addEventListener("change", e => { s.style = e.target.value; syncStyle(); render(); });
   pk.addEventListener("click", e => {
     if (!e.target.closest("[data-pick]")) return;
     $("[data-custom]", pk).classList.remove("sel");

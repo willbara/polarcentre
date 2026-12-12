@@ -72,8 +72,8 @@ document.addEventListener("error", e => {
  *  - opaque images (photos, square app icons) fill their box edge to edge instead of floating in it
  *  - the box glow takes the icon's colour: a saturation-weighted average, so a photo's vivid
  *    parts set the hue rather than averaging to mud; greyscale icons get a soft neutral glow
- *  - near-black favicons (e.g. GitHub) vanish on OLED black, so they get lifted */
-const looks = new Map();      // src → { fill, color, lift }
+ *  - near-white transparent logos get a darker well so they stay visible on the light surface */
+const looks = new Map();      // src → { fill, color, pale }
 function measure(img) {
   if (looks.has(img.src)) return looks.get(img.src);
   const N = 32, c = document.createElement("canvas");
@@ -92,7 +92,8 @@ function measure(img) {
     const s = mx ? (mx - mn) / mx : 0, k = a * (0.05 + s * s);
     r += d[i] * k; g += d[i + 1] * k; b += d[i + 2] * k; w += k; sat += s;
   }
-  const look = { fill: opaque / (N * N) > 0.9, color: null, lift: seen > 0 && lum / seen < 60 };
+  const fill = opaque / (N * N) > 0.9;
+  const look = { fill, color: null, lift: seen > 0 && lum / seen < 60, pale: !fill && seen > 0 && lum / seen > 210 && sat / seen < 0.16 };
   if (w) {
     const [h, s] = rgbToHsl(r / w, g / w, b / w);
     look.color = sat / seen < 0.12 ? "hsl(0 0% 78%)" : `hsl(${Math.round(h)} ${Math.round(Math.max(s, 0.55) * 100)}% 62%)`;
@@ -115,9 +116,11 @@ document.addEventListener("load", e => {
   if (img.tagName !== "IMG") return;
   const box = img.closest(".logo, .ico, .fav");
   if (!box) return;
+  box.classList.remove("pale");
   let look;
   try { look = measure(img); } catch { return; }   // cross-origin without CORS: keep defaults
   if (img.src.includes("/api/favicon")) img.classList.toggle("lift", look.lift);
+  box.classList.toggle("pale", look.pale);
   if (box.matches(".fav") || box.closest(".tile")) return;
   box.classList.toggle("fill", look.fill);
   box.classList.toggle("tinted", !!look.color);

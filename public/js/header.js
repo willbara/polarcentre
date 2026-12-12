@@ -39,7 +39,7 @@ function logoHTML() {
 
 export function setLogo() {             // fit/glow classes are re-measured when the new image loads
   const el = $("#logo");
-  el.classList.remove("fill", "tinted"); el.style.removeProperty("--ig");
+  el.classList.remove("fill", "tinted", "pale"); el.style.removeProperty("--ig");
   el.innerHTML = logoHTML();
 }
 

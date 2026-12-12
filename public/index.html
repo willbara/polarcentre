@@ -4,14 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#eee7dc">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="app-icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="app-icon-180.png">
   <title>Homelab</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css" id="css-gummy">
+  <link rel="stylesheet" href="classic.css" id="css-classic" disabled>
+  <script>
+    // Classic style: swap sheets before first paint (render() keeps them in sync afterwards).
+    try {
+      if (JSON.parse(localStorage.getItem("polarcentre.dashboard.v1"))?.settings?.style === "classic") {
+        document.documentElement.dataset.style = "classic";
+        document.getElementById("css-gummy").disabled = true;
+        document.getElementById("css-classic").disabled = false;
+      }
+    } catch {}
+  </script>
   <script>
     // Opened as a file: modules can't load from file://, so jump to the running dashboard server.
     if (location.protocol === "file:") fetch("http://localhost:3000/api/health", { mode: "no-cors" }).then(() => location.replace("http://localhost:3000/"), () => {});
@@ -31,8 +42,8 @@
         </div>
       </div>
       <nav class="pages" id="pages" aria-label="Page">
-        <button type="button" data-page="home" aria-current="page"></button>
-        <button type="button" data-page="nerd"></button>
+        <button type="button" data-page="home" aria-label="Home" aria-current="page"></button>
+        <button type="button" data-page="nerd" aria-label="Nerd"></button>
       </nav>
       <div class="top-right">
         <div class="clock" id="clock" hidden><span class="clock-t"></span><span class="clock-d"></span></div>
