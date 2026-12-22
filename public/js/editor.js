@@ -132,10 +132,12 @@ async function act(name, btn) {
       await commit(); render(); return refreshItem(id);
     }
     case "theme": {
-      const order = ["auto", "light", "dark"];
-      cfg.settings.theme = order[(order.indexOf(cfg.settings.theme || "auto") + 1) % 3];
+      if (!readOnly && !(await ensureUnlocked())) return;
+      const order = ["auto", "light", "dark"], prev = cfg.settings.theme;
+      cfg.settings.theme = order[(order.indexOf(prev || "auto") + 1) % 3];
       if (readOnly) return render();     // demo: session-only
-      await commit(); return render();
+      if ((await commit()) === false) cfg.settings.theme = prev;   // saved password was stale and the prompt got dismissed
+      return render();
     }
     case "style":    // demo only (Settings is where this lives otherwise)
       cfg.settings.style = cfg.settings.style === "classic" ? "gummy" : "classic";
